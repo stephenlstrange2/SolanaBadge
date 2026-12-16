@@ -1,9 +1,8 @@
-# Solana Badge — ESP-IDF boilerplate
+# Solana Badge — ESP-IDF workspace
 
-PlatformIO + native **ESP-IDF** firmware for the **SkyRizz Solana Badge v1**
+PlatformIO + native **ESP-IDF** workspace for the **SkyRizz Solana Badge v1**
 (DEF CON 34, ESP32-S3-WROOM-1-N16R8). Replaces the stock Lua "Solana OS"
-with a plain C/C++ starting point where every peripheral already has a
-driver.
+with a plain C/C++ environment where every peripheral already has a driver.
 
 ## Hardware (verified against factory sources)
 
@@ -24,28 +23,41 @@ Sources: [solana-defcon-badge-26](https://github.com/spacemandev-git/solana-defc
 | USB | CH340C on UART0 (43/44); native USB 19/20 via slide switch **S1** | |
 | Free GPIO | J7 header: 17, 18, 21, 38, 39, 40, 41, 42 + VSYS/GND; also 5, 6 | |
 
-## Layout
+## Repository layout
+
+This is a hardware workspace with one folder per firmware project and shared
+components at the root:
 
 ```
-platformio.ini          env: espressif32 6.9.0 / ESP-IDF 5.2, 16 MB flash
-sdkconfig.defaults      QIO flash 80 MHz, OPI PSRAM 80 MHz, 1 kHz tick
-partitions.csv          4 MB app + ~12 MB SPIFFS
-src/board.h             the whole pin map, one place
-src/main.cpp            demo: buttons, mic bars, battery, RGB gradient
-src/drivers/
-  display.cpp/.hpp      LovyanGFX ILI9341 + PWM backlight
-  i2c_bus.c/.h          IDF5 i2c_master bus + register helpers
-  buttons.c/.h          TCA9534, debounce, event queue
-  rgb.c/.h              led_strip (RMT) wrapper + HSV helper
-  mic.c/.h              I2S PDM RX stereo + level task
-  battery.c/.h          ADC oneshot + calibration -> VSYS mV
-  se050.c/.h            enable + probe stub (add NXP Plug & Trust for crypto)
-components/led_strip    Espressif led_strip v3.1.1 (vendored, Apache-2.0)
+components/
+  solana_badge/                  shared ESP-IDF component
+    CMakeLists.txt
+    include/solana_badge/
+      board.h                    full verified pin map
+      display.hpp                LovyanGFX ILI9341 + PWM backlight
+      i2c_bus.h                  IDF5 i2c_master bus + register helpers
+      buttons.h                  TCA9534, debounce, event queue
+      rgb.h                      led_strip (RMT) wrapper + HSV helper
+      mic.h                      I2S PDM RX stereo + level task
+      battery.h                  ADC oneshot + calibration -> VSYS mV
+      se050.h                    enable + probe stub
+    src/                         driver implementations
+  led_strip/                     Espressif led_strip v3.1.1 (vendored, Apache-2.0)
+
+demo/                            standalone PlatformIO project
+  platformio.ini                 env:demo, espressif32 6.9.0 / ESP-IDF 5.3
+  partitions.csv                 project's own partition layout
+  sdkconfig.defaults             QIO flash 80 MHz, OPI PSRAM 80 MHz, 1 kHz tick
+  CMakeLists.txt                 adds ../components to EXTRA_COMPONENT_DIRS
+  src/
+    CMakeLists.txt
+    main.cpp                     buttons, mic bars, battery, RGB gradient
 ```
 
-## Build / flash / monitor
+## Build / flash / monitor (demo)
 
 ```sh
+cd demo
 pio run                 # build
 pio run -t upload       # flash
 pio device monitor      # 115200
@@ -56,6 +68,36 @@ pio device monitor      # 115200
 - If auto-reset fails: hold **BOOT1**, tap **RST1**, release BOOT1.
 - Native USB (TinyUSB/DFU) works with S1 flipped to the ESP32 side;
   switch the console to USB-Serial-JTAG in `sdkconfig` if you want logs there.
+
+## Adding another project
+
+Create a new top-level folder (for example `wallet/`) with its own build
+configuration and entry point. The only wiring needed to reuse the board
+support is:
+
+1. In `<project>/CMakeLists.txt`, append the shared components directory:
+
+   ```cmake
+   cmake_minimum_required(VERSION 3.16.0)
+   list(APPEND EXTRA_COMPONENT_DIRS "${CMAKE_CURRENT_LIST_DIR}/../components")
+   include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+   project(wallet)
+   ```
+
+2. Give it its own `platformio.ini`, `partitions.csv` and
+   `sdkconfig.defaults` (copy `demo/` as a starting point; keep the
+   espressif32/ESP-IDF settings and the LovyanGFX `build_flags` line if
+   using the display).
+3. Include shared drivers with the `solana_badge/` prefix, for example:
+
+   ```cpp
+   #include "solana_badge/board.h"
+   #include "solana_badge/display.hpp"
+   #include "solana_badge/buttons.h"
+   ```
+
+`demo/src/CMakeLists.txt` only registers `main.cpp`; the driver sources are
+built once by `components/solana_badge`, so projects stay small.
 
 ## Demo controls
 
