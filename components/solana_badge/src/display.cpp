@@ -1,5 +1,5 @@
-#include "display.hpp"
-#include "board.h"
+#include "solana_badge/display.hpp"
+#include "solana_badge/board.h"
 
 BadgeDisplay tft;
 

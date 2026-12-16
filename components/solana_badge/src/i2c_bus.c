@@ -1,5 +1,5 @@
-#include "i2c_bus.h"
-#include "board.h"
+#include "solana_badge/i2c_bus.h"
+#include "solana_badge/board.h"
 #include "esp_log.h"
 
 static const char *TAG = "i2c";

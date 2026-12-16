@@ -1,5 +1,5 @@
-#include "mic.h"
-#include "board.h"
+#include "solana_badge/mic.h"
+#include "solana_badge/board.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/i2s_pdm.h"

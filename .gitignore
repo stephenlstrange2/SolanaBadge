@@ -9,4 +9,3 @@ sdkconfig.*
 !sdkconfig.defaults
 sdkconfig.old
 get-platformio.py
-/CMakeLists.txt

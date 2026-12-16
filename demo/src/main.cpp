@@ -16,14 +16,14 @@
 #include "esp_log.h"
 #include "esp_idf_version.h"
 
-#include "board.h"
-#include "drivers/i2c_bus.h"
-#include "drivers/buttons.h"
-#include "drivers/rgb.h"
-#include "drivers/mic.h"
-#include "drivers/battery.h"
-#include "drivers/se050.h"
-#include "drivers/display.hpp"
+#include "solana_badge/board.h"
+#include "solana_badge/i2c_bus.h"
+#include "solana_badge/buttons.h"
+#include "solana_badge/rgb.h"
+#include "solana_badge/mic.h"
+#include "solana_badge/battery.h"
+#include "solana_badge/se050.h"
+#include "solana_badge/display.hpp"
 
 #include <math.h>
 

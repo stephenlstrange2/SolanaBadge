@@ -1,5 +1,5 @@
-#include "rgb.h"
-#include "board.h"
+#include "solana_badge/rgb.h"
+#include "solana_badge/board.h"
 #include "led_strip.h"
 #include "esp_log.h"
 
