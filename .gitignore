@@ -9,3 +9,6 @@ sdkconfig.*
 !sdkconfig.defaults
 sdkconfig.old
 get-platformio.py
+# Python
+__pycache__/
+*.pyc

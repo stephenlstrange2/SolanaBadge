@@ -52,6 +52,15 @@ demo/                            standalone PlatformIO project
   src/
     CMakeLists.txt
     main.cpp                     buttons, mic bars, battery, RGB gradient
+
+datalogger/                      standalone PlatformIO project
+  platformio.ini                 env:datalogger (Wi-Fi + BLE NimBLE)
+  partitions.csv
+  sdkconfig.defaults             adds Wi-Fi, NimBLE, radio coexistence
+  CMakeLists.txt
+  src/                           AP + BLE scanner, BLE NUS, HTTP uploader, UI
+  tools/                         http_receiver.py, ble_receiver.py
+  README.md                      protocol, commands, buttons, payload format
 ```
 
 ## Build / flash / monitor (demo)
@@ -105,6 +114,9 @@ built once by `components/solana_badge`, so projects stay small.
 - **UP / DOWN** backlight brightness
 - Screen shows live button state, stereo mic levels, VSYS voltage,
   SE050 + TCA9534 presence.
+
+See [`datalogger/README.md`](datalogger/README.md) for the Wi-Fi AP + BLE
+scanner demo, BLE NUS commands, HTTP receiver setup and payload format.
 
 ## Notes / next steps
 

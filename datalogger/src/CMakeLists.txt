@@ -1,0 +1,21 @@
+idf_component_register(
+    SRCS
+        "main.cpp"
+        "app_events.c"
+        "config.c"
+        "scanner.c"
+        "sender.c"
+        "wifi_link.c"
+        "ble_link.c"
+    INCLUDE_DIRS "."
+    REQUIRES
+        bt
+        esp_event
+        esp_http_client
+        esp_netif
+        esp_timer
+        esp_wifi
+        json
+        nvs_flash
+        solana_badge
+)
