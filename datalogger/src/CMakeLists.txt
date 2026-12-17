@@ -5,6 +5,7 @@ idf_component_register(
         "config.c"
         "scanner.c"
         "sender.c"
+        "serial_cli.c"
         "wifi_link.c"
         "ble_link.c"
     INCLUDE_DIRS "."

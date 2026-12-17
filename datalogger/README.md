@@ -43,6 +43,24 @@ The two RGB LEDs show Wi-Fi (green = connected, dim = enabled/connecting)
 and BLE (purple = NUS subscribed, blue = connected, dim = advertising).
 All RGB output is capped at 5% brightness (`rgb_set_max_brightness`).
 
+## Serial configuration CLI (no BLE needed)
+
+The badge also accepts config commands on the normal console (UART0 via the
+CH340C, exposed by `pio device monitor`). Type `help` to list commands:
+
+```
+wifi <ssid> <password|-> <host> [port] [path]
+set <scan_seconds> <send_seconds>
+status
+wifi on | wifi off
+pause | resume | scan | send | reset
+```
+
+Example: `wifi MyAP secret 192.168.1.50 8080 /ingest` (use `-` for an open
+network). Raw JSON lines such as `{"cmd":"status"}` are accepted too. This is
+useful if the phone/PC BLE scan does not see `Solana-Datalogger` yet, or for
+initial Wi-Fi provisioning from a serial terminal.
+
 ## BLE NUS protocol
 
 Service `6E400001-B5A3-F393-E0A9-E50E24DCCA9E`

@@ -135,6 +135,15 @@ static void ble_link_advertise(void)
                            ble_link_gap_event, NULL);
     if (rc != 0 && rc != BLE_HS_EALREADY) {
         ESP_LOGW(TAG, "adv_start rc=%d", rc);
+    } else if (rc == 0) {
+        ESP_LOGI(TAG, "advertising started as %s", DEVICE_NAME);
+    }
+}
+
+static void ble_link_ensure_advertising(void)
+{
+    if (s_conn_handle == BLE_HS_CONN_HANDLE_NONE && !ble_gap_adv_active()) {
+        ble_link_advertise();
     }
 }
 
@@ -233,6 +242,8 @@ static int ble_link_gap_event(struct ble_gap_event *event, void *arg)
             s_scanning = false;
             xSemaphoreGive(s_scan_done);
         }
+        /* Keep advertising alive even if a scan round disturbed it. */
+        ble_link_ensure_advertising();
         return 0;
     case BLE_GAP_EVENT_CONNECT:
         if (event->connect.status == 0) {

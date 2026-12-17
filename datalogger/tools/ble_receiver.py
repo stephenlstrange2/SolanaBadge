@@ -38,12 +38,21 @@ async def main():
     if args.address:
         target = args.address
     else:
-        dev = await BleakScanner.find_device_by_name(args.name,
-                                                      timeout=args.scan_timeout)
-        if not dev:
-            print(f"Could not find '{args.name}'", file=sys.stderr)
+        devices = await BleakScanner.discover(timeout=args.scan_timeout)
+        target = None
+        for dev in devices:
+            if dev.name and dev.name.lower() == args.name.lower():
+                target = dev
+                break
+        if target is None:
+            print(f"Could not find '{args.name}'. Saw {len(devices)} device(s):",
+                  file=sys.stderr)
+            for dev in devices:
+                print(f"  {dev.address}  {dev.name}", file=sys.stderr)
+            print("Try --address <addr>, a phone BLE app (nRF Connect), or "
+                  "the serial CLI (type: help).", file=sys.stderr)
             return 1
-        target = dev
+        target = target
 
     print(f"Connecting to {target} ...")
     buf = ""

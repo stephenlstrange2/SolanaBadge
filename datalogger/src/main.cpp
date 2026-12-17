@@ -3,6 +3,7 @@
 #include "ble_link.h"
 #include "scanner.h"
 #include "sender.h"
+#include "serial_cli.h"
 #include "wifi_link.h"
 
 #include "solana_badge/board.h"
@@ -309,6 +310,7 @@ extern "C" void app_main(void)
     scanner_init();
 
     xTaskCreate(command_task, "cmd", 8192, NULL, 5, NULL);
+    serial_cli_init();
     ui_draw();
     rgb_status_update();
 
