@@ -12,3 +12,6 @@ get-platformio.py
 # Python
 __pycache__/
 *.pyc
+
+# Datalogger captures
+datalog.jsonl

@@ -7,7 +7,7 @@ HTTP POST when Wi-Fi is connected.
 
 ESP32-S3 has Wi-Fi and **BLE only** — no Classic Bluetooth/SPP, Thread or
 Zigbee. Both scans share the 2.4 GHz radio, so each scan cycle runs BLE for
-900 ms and then an active Wi-Fi AP scan sequentially.
+700 ms and then an active Wi-Fi AP scan sequentially.
 
 ## Build / flash
 
@@ -41,6 +41,7 @@ UI intervals cycle through `2, 3, 5, 10, 15, 30, 60 s` for scan and
 `5, 10, 15, 30, 60, 120, 300 s` for send. Settings are stored in NVS.
 The two RGB LEDs show Wi-Fi (green = connected, dim = enabled/connecting)
 and BLE (purple = NUS subscribed, blue = connected, dim = advertising).
+All RGB output is capped at 5% brightness (`rgb_set_max_brightness`).
 
 ## BLE NUS protocol
 
@@ -143,4 +144,6 @@ is the raw advertisement payload in hex.
 - No authentication/encryption on BLE NUS or HTTP; it is a demo sensor node.
 - Classic Bluetooth scan is not possible on ESP32-S3.
 - `scan_ms` is the start-to-start target; a scan round itself takes roughly
-  `900 ms + Wi-Fi active scan (~1–2 s)`, so 2–3 s intervals can be tight.
+  `700 ms + Wi-Fi active scan`, so 2–3 s intervals can be tight when many
+  networks/BLE devices are around. Scanning uses the controller's default
+  active timing, which ESP-IDF requires while Bluetooth is enabled.

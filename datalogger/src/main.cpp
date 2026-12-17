@@ -300,6 +300,7 @@ extern "C" void app_main(void)
     if (!buttons_init()) ESP_LOGW(TAG, "TCA9534 button expander not found");
     ESP_ERROR_CHECK(battery_init());
     ESP_ERROR_CHECK(rgb_init());
+    rgb_set_max_brightness(5);
     display_init();
 
     ESP_ERROR_CHECK(wifi_link_init());

@@ -180,6 +180,7 @@ extern "C" void app_main(void)
     s_se050_ok = se050_init();
     ESP_ERROR_CHECK(battery_init());
     ESP_ERROR_CHECK(rgb_init());
+    rgb_set_max_brightness(5);
     display_init();
     s_mic_ok = mic_init() == ESP_OK;
 

@@ -181,7 +181,16 @@ esp_err_t wifi_link_scan_aps(dl_ap_t *out, size_t max, size_t *count,
         .channel = 0,
         .show_hidden = true,
         .scan_type = WIFI_SCAN_TYPE_ACTIVE,
-        .scan_time = { .active = { .min = 60, .max = 120 } },
+        /* With Bluetooth enabled the driver requires the default active
+         * scan timing (min 0, max 120 ms, passive 360 ms). */
+        .scan_time = {
+            .active = {
+                .min = WIFI_ACTIVE_SCAN_MIN_DEFAULT_TIME,
+                .max = WIFI_ACTIVE_SCAN_MAX_DEFAULT_TIME,
+            },
+            .passive = WIFI_PASSIVE_SCAN_DEFAULT_TIME,
+        },
+        .home_chan_dwell_time = WIFI_SCAN_HOME_CHANNEL_DWELL_DEFAULT_TIME,
     };
     err = esp_wifi_scan_start(&scan_cfg, true);
     if (err != ESP_OK) {

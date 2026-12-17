@@ -132,12 +132,12 @@ static void sender_task(void *arg)
     for (;;) {
         dl_config_t cfg;
         config_get(&cfg);
-        TickType_t now = xTaskGetTickCount();
         EventBits_t bits = xEventGroupWaitBits(
             app_events(), APP_EVT_SEND_NOW | APP_EVT_CONFIG_CHANGED,
-            pdFALSE, pdFALSE, pdMS_TO_TICKS(100));
+            pdFALSE, pdFALSE, pdMS_TO_TICKS(50));
         xEventGroupClearBits(app_events(),
                              bits & (APP_EVT_SEND_NOW | APP_EVT_CONFIG_CHANGED));
+        TickType_t now = xTaskGetTickCount();
 
         uint32_t elapsed = have_sent
                                ? (uint32_t)((now - last_send) * portTICK_PERIOD_MS)
@@ -217,8 +217,14 @@ static void sender_task(void *arg)
             xSemaphoreTake(s_mux, portMAX_DELAY);
             stats_set_locked(route, result, http_status);
             xSemaphoreGive(s_mux);
-            ESP_LOGW(TAG, "send failed (%s); kept %u record(s) queued",
-                     result, (unsigned)count);
+            if (strcmp(result, "no link") == 0) {
+                ESP_LOGI(TAG, "no transport; %u record(s) queued "
+                         "(configure Wi-Fi or connect BLE NUS)",
+                         (unsigned)count);
+            } else {
+                ESP_LOGW(TAG, "send failed (%s); kept %u record(s) queued",
+                         result, (unsigned)count);
+            }
         }
     }
 }

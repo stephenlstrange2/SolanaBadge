@@ -5,6 +5,19 @@
 
 static const char *TAG = "rgb";
 static led_strip_handle_t s_strip;
+/* ~5% cap by default so the LEDs are not blinding on the badge. */
+static uint8_t s_max_scale = 13; /* (5 * 255 + 50) / 100 */
+
+static uint8_t scale(uint8_t v)
+{
+    return (uint8_t)(((uint16_t)v * s_max_scale + 127) / 255);
+}
+
+void rgb_set_max_brightness(uint8_t percent)
+{
+    if (percent > 100) percent = 100;
+    s_max_scale = (uint8_t)(((uint16_t)percent * 255 + 50) / 100);
+}
 
 esp_err_t rgb_init(void)
 {
@@ -25,14 +38,16 @@ esp_err_t rgb_init(void)
         return err;
     }
     rgb_clear();
-    ESP_LOGI(TAG, "%d LEDs on GPIO%d (RMT)", RGB_LED_COUNT, PIN_RGB);
+    ESP_LOGI(TAG, "%d LEDs on GPIO%d (RMT), max brightness %u%%",
+             RGB_LED_COUNT, PIN_RGB,
+             (unsigned)((s_max_scale * 100 + 127) / 255));
     return ESP_OK;
 }
 
 esp_err_t rgb_set(uint8_t index, uint8_t r, uint8_t g, uint8_t b)
 {
     if (!s_strip || index >= RGB_LED_COUNT) return ESP_ERR_INVALID_STATE;
-    return led_strip_set_pixel(s_strip, index, r, g, b);
+    return led_strip_set_pixel(s_strip, index, scale(r), scale(g), scale(b));
 }
 
 esp_err_t rgb_set_all(uint8_t r, uint8_t g, uint8_t b)

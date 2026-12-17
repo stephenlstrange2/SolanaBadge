@@ -19,7 +19,7 @@
 #include <string.h>
 
 static const char *TAG = "scanner";
-#define SCAN_BLE_MS 900
+#define SCAN_BLE_MS 700
 
 static dl_scan_stats_t s_stats;
 static portMUX_TYPE s_stats_lock = portMUX_INITIALIZER_UNLOCKED;
@@ -125,12 +125,12 @@ static void scanner_task(void *arg)
     for (;;) {
         dl_config_t cfg;
         config_get(&cfg);
-        TickType_t now = xTaskGetTickCount();
         EventBits_t bits = xEventGroupWaitBits(
             app_events(), APP_EVT_SCAN_NOW | APP_EVT_CONFIG_CHANGED,
-            pdFALSE, pdFALSE, pdMS_TO_TICKS(100));
+            pdFALSE, pdFALSE, pdMS_TO_TICKS(50));
         xEventGroupClearBits(app_events(),
                              bits & (APP_EVT_SCAN_NOW | APP_EVT_CONFIG_CHANGED));
+        TickType_t now = xTaskGetTickCount();
 
         uint32_t elapsed = have_scanned
                                ? (uint32_t)((now - last_scan) * portTICK_PERIOD_MS)

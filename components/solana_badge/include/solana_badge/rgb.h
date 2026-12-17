@@ -1,6 +1,9 @@
 /*
  * 2x WS2812B-compatible RGB LEDs on GPIO2, driven by the RMT peripheral
  * through Espressif's led_strip component (vendored in components/).
+ *
+ * Output brightness is capped at 5% by default so the badge LEDs stay
+ * discreet. Call rgb_set_max_brightness() to raise it if needed.
  */
 #pragma once
 
@@ -25,6 +28,9 @@ esp_err_t rgb_show(void);
 
 /* All off (and latch). */
 esp_err_t rgb_clear(void);
+
+/* Maximum output brightness, 0..100%. Defaults to 5%. */
+void rgb_set_max_brightness(uint8_t percent);
 
 /* HSV helper: h in [0,360), s/v in [0,255]. */
 void rgb_hsv(uint16_t h, uint8_t s, uint8_t v,
