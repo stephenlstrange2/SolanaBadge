@@ -110,10 +110,12 @@ builds a batch and POSTs it to `http://<host>:<port><path>`:
 }
 ```
 
-If Wi-Fi is enabled + connected and a target host is configured, HTTP is
-preferred. If the POST fails, it falls back to BLE when a NUS client is
-subscribed. Without any transport the records stay queued until the next
-send attempt (oldest records are dropped if the queue overflows).
+If Wi-Fi is enabled + connected and a target host is configured, the batch is
+POSTed over HTTP. If a BLE NUS client is also subscribed, the same records
+are sent over BLE during the same send tick (the status line shows
+`both`). If HTTP fails, BLE still delivers; if no transport is available the
+records stay queued until the next send attempt (oldest records are dropped
+if the queue overflows).
 
 A test receiver is included:
 

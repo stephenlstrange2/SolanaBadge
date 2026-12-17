@@ -169,38 +169,43 @@ static void sender_task(void *arg)
         bool wifi_ready = cfg.wifi_enabled && wifi_link_is_connected() &&
                           cfg.target_host[0] != '\0';
         bool ble_ready = ble_link_is_subscribed();
-        bool sent = false;
-        const char *route = wifi_ready ? "wifi" : (ble_ready ? "ble" : "none");
-        const char *result = (wifi_ready || ble_ready) ? "failed" : "no link";
+        bool wifi_ok = false;
+        bool ble_ok = false;
         int http_status = 0;
 
+        /* Send to every available transport: HTTP upload while connected,
+         * and BLE NUS too whenever a client is subscribed. */
         if (wifi_ready) {
             char *body = build_batch(items, count, ++s_batch_seq);
             if (body) {
                 esp_err_t err = wifi_link_http_post(body, strlen(body),
                                                     &http_status);
                 cJSON_free(body);
-                if (err == ESP_OK) {
-                    sent = true;
-                    route = "wifi";
-                    result = "ok";
-                }
-            }
-            if (!sent && ble_ready) {
-                ESP_LOGW(TAG, "HTTP failed; falling back to BLE");
-                if (send_over_ble(items, count) == ESP_OK) {
-                    sent = true;
-                    route = "ble";
-                    result = "ok";
-                }
-            }
-        } else if (ble_ready) {
-            if (send_over_ble(items, count) == ESP_OK) {
-                sent = true;
-                route = "ble";
-                result = "ok";
+                wifi_ok = (err == ESP_OK);
             }
         }
+        if (ble_ready) {
+            ble_ok = (send_over_ble(items, count) == ESP_OK);
+            if (!ble_ok && !wifi_ok) ESP_LOGW(TAG, "BLE send failed");
+        }
+        if (wifi_ready && !wifi_ok && ble_ok) {
+            ESP_LOGW(TAG, "HTTP failed; delivered via BLE only");
+        } else if (wifi_ok && ble_ready && !ble_ok) {
+            ESP_LOGW(TAG, "BLE send failed; delivered via HTTP only");
+        }
+
+        bool sent = wifi_ok || ble_ok;
+        const char *route;
+        if (wifi_ok && ble_ok) route = "both";
+        else if (wifi_ok) route = "wifi";
+        else if (ble_ok) route = "ble";
+        else if (wifi_ready && ble_ready) route = "both";
+        else if (wifi_ready) route = "wifi";
+        else if (ble_ready) route = "ble";
+        else route = "none";
+        const char *result = sent ? "ok"
+                                  : ((wifi_ready || ble_ready) ? "failed"
+                                                                : "no link");
 
         if (sent) {
             free_items(items, count);
